@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AppConfigurationExample.Api\AppConfigurationExample.Api.csproj" />
+    <ProjectReference Include="..\AppConfigurationExample.Spa\AppConfigurationExample.Spa.esproj" />
   </ItemGroup>
 
 </Project>

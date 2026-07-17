@@ -7,5 +7,9 @@
   <Folder Name="/src/">
     <Project Path="src/AppConfigurationExample.Api/AppConfigurationExample.Api.csproj" />
     <Project Path="src/AppConfigurationExample.AppHost/AppConfigurationExample.AppHost.csproj" />
+    <Project Path="src/AppConfigurationExample.Spa/AppConfigurationExample.Spa.esproj">
+      <Build />
+      <Deploy />
+    </Project>
   </Folder>
 </Solution>
