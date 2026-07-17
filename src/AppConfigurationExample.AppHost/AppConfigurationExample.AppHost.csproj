@@ -8,4 +8,8 @@
     <PackageReference Include="Aspire.Hosting.JavaScript" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\AppConfigurationExample.Api\AppConfigurationExample.Api.csproj" />
+  </ItemGroup>
+
 </Project>

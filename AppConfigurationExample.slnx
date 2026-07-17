@@ -5,6 +5,7 @@
     <File Path="Directory.Packages.props" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/AppConfigurationExample.Api/AppConfigurationExample.Api.csproj" />
     <Project Path="src/AppConfigurationExample.AppHost/AppConfigurationExample.AppHost.csproj" />
   </Folder>
 </Solution>
