@@ -11,7 +11,7 @@ var dev_api_1 = builder.AddProject<Projects.AppConfigurationExample_Api>("dev-ap
 
 builder.AddViteApp("dev-spa-1", "../AppConfigurationExample.Spa")
     .WithNpm(install: false)
-    .WithEnvironment("API_URL", dev_api_1.GetEndpoint("https"))
+    .WithEnvironment("API_ENDPOINT", dev_api_1.GetEndpoint("https"))
     .WithReference(dev_api_1)
     .WaitFor(dev_api_1);
 
@@ -23,7 +23,7 @@ var dev_api_2 = builder.AddProject<Projects.AppConfigurationExample_Api>("dev-ap
 
 builder.AddViteApp("dev-spa-2", "../AppConfigurationExample.Spa")
     .WithNpm(install: false)
-    .WithEnvironment("API_URL", dev_api_2.GetEndpoint("https"))
+    .WithEnvironment("API_ENDPOINT", dev_api_2.GetEndpoint("https"))
     .WithReference(dev_api_2)
     .WaitFor(dev_api_2);
 
@@ -35,7 +35,7 @@ var dev_api_3 = builder.AddProject<Projects.AppConfigurationExample_Api>("dev-ap
 
 builder.AddViteApp("dev-spa-3", "../AppConfigurationExample.Spa")
     .WithNpm(install: false)
-    .WithEnvironment("API_URL", dev_api_3.GetEndpoint("https"))
+    .WithEnvironment("API_ENDPOINT", dev_api_3.GetEndpoint("https"))
     .WithReference(dev_api_3)
     .WaitFor(dev_api_3);
 
@@ -48,7 +48,7 @@ var tst_api_1 = builder.AddProject<Projects.AppConfigurationExample_Api>("tst-ap
 
 builder.AddViteApp("tst-spa-1", "../AppConfigurationExample.Spa")
     .WithNpm(install: false)
-    .WithEnvironment("API_URL", tst_api_1.GetEndpoint("https"))
+    .WithEnvironment("API_ENDPOINT", tst_api_1.GetEndpoint("https"))
     .WithReference(tst_api_1)
     .WaitFor(tst_api_1);
 
@@ -60,7 +60,7 @@ var tst_api_2 = builder.AddProject<Projects.AppConfigurationExample_Api>("tst-ap
 
 builder.AddViteApp("tst-spa-2", "../AppConfigurationExample.Spa")
     .WithNpm(install: false)
-    .WithEnvironment("API_URL", tst_api_2.GetEndpoint("https"))
+    .WithEnvironment("API_ENDPOINT", tst_api_2.GetEndpoint("https"))
     .WithReference(tst_api_2)
     .WaitFor(tst_api_2);
 
@@ -72,7 +72,7 @@ var tst_api_3 = builder.AddProject<Projects.AppConfigurationExample_Api>("tst-ap
 
 builder.AddViteApp("tst-spa-3", "../AppConfigurationExample.Spa")
     .WithNpm(install: false)
-    .WithEnvironment("API_URL", tst_api_3.GetEndpoint("https"))
+    .WithEnvironment("API_ENDPOINT", tst_api_3.GetEndpoint("https"))
     .WithReference(tst_api_3)
     .WaitFor(tst_api_3);
 
@@ -85,7 +85,7 @@ var prod_api_1 = builder.AddProject<Projects.AppConfigurationExample_Api>("prod-
 
 builder.AddViteApp("prod-spa-1", "../AppConfigurationExample.Spa")
     .WithNpm(install: false)
-    .WithEnvironment("API_URL", prod_api_1.GetEndpoint("https"))
+    .WithEnvironment("API_ENDPOINT", prod_api_1.GetEndpoint("https"))
     .WithReference(prod_api_1)
     .WaitFor(prod_api_1);
 
@@ -97,7 +97,7 @@ var prod_api_2 = builder.AddProject<Projects.AppConfigurationExample_Api>("prod-
 
 builder.AddViteApp("prod-spa-2", "../AppConfigurationExample.Spa")
     .WithNpm(install: false)
-    .WithEnvironment("API_URL", prod_api_2.GetEndpoint("https"))
+    .WithEnvironment("API_ENDPOINT", prod_api_2.GetEndpoint("https"))
     .WithReference(prod_api_2)
     .WaitFor(prod_api_2);
 
@@ -109,7 +109,7 @@ var prod_api_3 = builder.AddProject<Projects.AppConfigurationExample_Api>("prod-
 
 builder.AddViteApp("prod-spa-3", "../AppConfigurationExample.Spa")
     .WithNpm(install: false)
-    .WithEnvironment("API_URL", prod_api_3.GetEndpoint("https"))
+    .WithEnvironment("API_ENDPOINT", prod_api_3.GetEndpoint("https"))
     .WithReference(prod_api_3)
     .WaitFor(prod_api_3);
 

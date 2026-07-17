@@ -8,7 +8,7 @@ export default defineConfig({
     proxy: {
       // Proxy API calls to the app service
       '/api': {
-        target: process.env.API_URL,
+        target: process.env.API_ENDPOINT,
         changeOrigin: true
       }
     }
