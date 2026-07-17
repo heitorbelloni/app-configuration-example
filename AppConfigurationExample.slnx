@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/items/">
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+</Solution>
