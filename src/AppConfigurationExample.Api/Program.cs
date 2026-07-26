@@ -104,6 +104,6 @@ public class SomeSectionSettings
 
 public record EnvironmentDto(string ApplicationName, string EnvironmentName);
 
-public record ConnectionStringsDto(string appDb);
+public record ConnectionStringsDto(string AppDb);
 
 public record SettingsDto(AladdinSettings Aladdin, SomeSectionSettings SomeSection);
