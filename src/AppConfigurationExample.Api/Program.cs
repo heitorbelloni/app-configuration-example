@@ -2,10 +2,14 @@ using Azure.Identity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration.AzureAppConfiguration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using System;
+using System.Threading;
 using System.Threading.Channels;
+using System.Threading.Tasks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +19,7 @@ var configuration = builder.Configuration;
 var services = builder.Services;
 var environment = builder.Environment;
 
+IConfigurationRefresher? refresher = null;
 configuration.AddAzureAppConfiguration(options =>
 {
     var credentials = new DefaultAzureCredential();
@@ -32,12 +37,17 @@ configuration.AddAzureAppConfiguration(options =>
                 .Register("Sentinel", refreshAll: true)
                 .SetRefreshInterval(TimeSpan.FromSeconds(30));
         });
+    refresher = options.GetRefresher();
 });
+builder.Services.AddSingleton(refresher!);
 
 services.AddAzureAppConfiguration();
+
 services.AddOptions();
 services.Configure<AladdinSettings>(builder.Configuration.GetSection("Aladdin"));
 services.Configure<SomeSectionSettings>(builder.Configuration.GetSection("SomeSection"));
+
+services.AddHostedService<Refresher>();
 
 var app = builder.Build();
 
@@ -61,29 +71,32 @@ api.MapGet("/connection-strings", (IConfiguration config) =>
 api.MapGet("/options", (IOptions<AladdinSettings> aladdinOptions, IOptions<SomeSectionSettings> someSectionOptions) =>
 {
     var aladdinSettings = aladdinOptions.Value;
-    var someSectionsettings = someSectionOptions.Value;
-    return new SettingsDto(aladdinSettings, someSectionsettings);
+    var someSectionSettings = someSectionOptions.Value;
+    return new SettingsDto(aladdinSettings, someSectionSettings);
 });
 
 api.MapGet("/options-snapshot", (IOptionsSnapshot<AladdinSettings> aladdinOptions, IOptionsSnapshot<SomeSectionSettings> someSectionOptions) =>
 {
     var aladdinSettings = aladdinOptions.Value;
-    var someSectionsettings = someSectionOptions.Value;
-    return new SettingsDto(aladdinSettings, someSectionsettings);
+    var someSectionSettings = someSectionOptions.Value;
+    return new SettingsDto(aladdinSettings, someSectionSettings);
 });
 
-api.MapGet("/options-monitor", (HttpContext httpContext, IOptionsMonitor<AladdinSettings> aladdinOptions, IOptionsMonitor<SomeSectionSettings> someSectionOptions) =>
+api.MapGet("/options-monitor", async (IOptionsMonitor<AladdinSettings> aladdinOptions, IOptionsMonitor<SomeSectionSettings> someSectionOptions) =>
 {
     var channel = Channel.CreateUnbounded<SettingsDto>();
 
-    aladdinOptions.OnChange((_, _) => channel.Writer.TryWrite(new SettingsDto(aladdinOptions.CurrentValue, someSectionOptions.CurrentValue)));
-    someSectionOptions.OnChange((_, _) => channel.Writer.TryWrite(new SettingsDto(aladdinOptions.CurrentValue, someSectionOptions.CurrentValue)));
+    await channel.Writer.WriteAsync(new SettingsDto(aladdinOptions.CurrentValue, someSectionOptions.CurrentValue));
 
-    channel.Writer.TryWrite(new SettingsDto(aladdinOptions.CurrentValue, someSectionOptions.CurrentValue));
+    aladdinOptions.OnChange(async (updatedAladdinSettings) =>
+    {
+        await channel.Writer.WriteAsync(new SettingsDto(updatedAladdinSettings, someSectionOptions.CurrentValue));
+    });
+    someSectionOptions.OnChange(async (updatedSomeSectionSettings) =>
+    {
+        await channel.Writer.WriteAsync(new SettingsDto(aladdinOptions.CurrentValue, updatedSomeSectionSettings));
+    });
 
-    httpContext.Response.Headers.ContentType = "text/event-stream";
-    httpContext.Response.Headers.CacheControl = "no-cache";
-    httpContext.Response.Headers["X-Accel-Buffering"] = "no";
     return Results.ServerSentEvents(channel.Reader.ReadAllAsync(), eventType: "settings-changed");
 });
 
@@ -107,3 +120,22 @@ public record EnvironmentDto(string ApplicationName, string EnvironmentName);
 public record ConnectionStringsDto(string AppDb);
 
 public record SettingsDto(AladdinSettings Aladdin, SomeSectionSettings SomeSection);
+
+public class Refresher : BackgroundService
+{
+    private readonly IConfigurationRefresher _refresher;
+
+    public Refresher(IConfigurationRefresher refresher)
+    {
+        _refresher = refresher;
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(45));
+        while (!stoppingToken.IsCancellationRequested && await timer.WaitForNextTickAsync(stoppingToken))
+        {
+            await _refresher.TryRefreshAsync(stoppingToken);
+        }
+    }
+}
