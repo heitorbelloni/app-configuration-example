@@ -10,6 +10,7 @@ interface EnvironmentResponse {
 
 interface ConnectionStringsResponse {
     appDb: string;
+    dataLake: string;
 }
 
 interface SettingsResponse {
@@ -30,6 +31,7 @@ function App() {
     const [options, setOptions] = useState<SettingsResponse | null>(null);
     const [optionsSnapshot, setOptionsSnapshot] = useState<SettingsResponse | null>(null);
     const [optionsMonitor, setOptionsMonitor] = useState<SettingsResponse | null>(null);
+    const [refreshingConnectionStrings, setRefreshingConnectionStrings] = useState(false);
     const [refreshingOptions, setRefreshingOptions] = useState(false);
     const [refreshingSnapshot, setRefreshingSnapshot] = useState(false);
 
@@ -58,7 +60,15 @@ function App() {
         return () => {
             eventSource.close();
         };
-    }, []); // Empty dependency array - connect once on mount
+    }, []);
+
+    const refreshConnectionStrings = () => {
+        setRefreshingConnectionStrings(true);
+        fetch("/api/connection-strings")
+            .then((r) => r.json())
+            .then((data) => setConnectionStrings(data))
+            .finally(() => setRefreshingConnectionStrings(false));
+    };
 
     const refreshOptions = () => {
         setRefreshingOptions(true);
@@ -101,12 +111,21 @@ function App() {
                         </Grid.Col>
                         <Grid.Col span={4}>
                             <Card shadow="sm" padding="lg" radius="md" withBorder>
-                                <Title order={3}>Connection Strings</Title>
+                                <Group justify="space-between">
+                                    <Title order={3}>Connection Strings</Title>
+                                    <Button size="xs" variant="light" onClick={refreshConnectionStrings} loading={refreshingConnectionStrings}>
+                                        Refresh
+                                    </Button>
+                                </Group>
                                 <Divider my="sm" />
                                 <DataList>
                                     <DataList.Item>
-                                        <DataList.ItemLabel>AppDb</DataList.ItemLabel>
+                                        <DataList.ItemLabel>App DB</DataList.ItemLabel>
                                         <DataList.ItemValue>{connectionStrings?.appDb}</DataList.ItemValue>
+                                    </DataList.Item>
+                                    <DataList.Item>
+                                        <DataList.ItemLabel>Data lake</DataList.ItemLabel>
+                                        <DataList.ItemValue>{connectionStrings?.dataLake}</DataList.ItemValue>
                                     </DataList.Item>
                                 </DataList>
                             </Card>

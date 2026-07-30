@@ -20,6 +20,7 @@ var services = builder.Services;
 var environment = builder.Environment;
 
 IConfigurationRefresher? refresher = null;
+
 configuration.AddAzureAppConfiguration(options =>
 {
     var credentials = new DefaultAzureCredential();
@@ -37,8 +38,10 @@ configuration.AddAzureAppConfiguration(options =>
                 .Register("Sentinel", refreshAll: true)
                 .SetRefreshInterval(TimeSpan.FromSeconds(30));
         });
+
     refresher = options.GetRefresher();
 });
+
 builder.Services.AddSingleton(refresher!);
 
 services.AddAzureAppConfiguration();
@@ -65,7 +68,8 @@ api.MapGet("/environment", () =>
 api.MapGet("/connection-strings", (IConfiguration config) =>
 {
     var appDb = config.GetConnectionString("AppDb") ?? string.Empty;
-    return new ConnectionStringsDto(appDb);
+    var dataLake = config.GetConnectionString("DataLake") ?? string.Empty;
+    return new ConnectionStringsDto(appDb, dataLake);
 });
 
 api.MapGet("/options", (IOptions<AladdinSettings> aladdinOptions, IOptions<SomeSectionSettings> someSectionOptions) =>
@@ -117,7 +121,7 @@ public class SomeSectionSettings
 
 public record EnvironmentDto(string ApplicationName, string EnvironmentName);
 
-public record ConnectionStringsDto(string AppDb);
+public record ConnectionStringsDto(string AppDb, string DataLake);
 
 public record SettingsDto(AladdinSettings Aladdin, SomeSectionSettings SomeSection);
 
